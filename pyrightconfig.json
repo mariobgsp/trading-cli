@@ -1,0 +1,8 @@
+{
+  "venvPath": "../trading-suite/backend",
+  "venv": ".venv",
+  "include": ["trading_cli"],
+  "exclude": ["data", ".venv"],
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "basic"
+}

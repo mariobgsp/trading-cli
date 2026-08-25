@@ -1,0 +1,21 @@
+[project]
+name = "trading-cli"
+version = "0.1.0"
+description = "IDX/IHSG Minervini CLI — Stage 2 VCP scanner + backtest win-rate + entry plan for ~900 IDX tickers"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "yfinance>=0.2.40",
+  "pandas>=2.0",
+  "numpy>=1.24",
+  "requests>=2.31",
+]
+[project.scripts]
+trading-cli = "trading_cli.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
