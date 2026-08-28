@@ -9,3 +9,4 @@ data/*.parquet
 dist/
 build/
 *.egg-info/
+.pi/

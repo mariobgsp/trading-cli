@@ -63,8 +63,8 @@ def trend_template(df: pd.DataFrame, rs_pct: float | None = None) -> dict:
         stage="Stage 3 - Topping"
     return {"score":score,"checks":checks,"pass": score>=7,"stage":stage,"close":close,"sma50":v50,"sma150":v150,"sma200":v200,"low52":low52,"high52":high52}
 
-def vcp_score(df: pd.DataFrame) -> dict:
-    """Volatility Contraction Pattern score 0-100. Tight ranges + volume dry-up."""
+def vcp_score(df: pd.DataFrame, tight_pct: float = 6.0, vol_ratio_thr: float = 0.7) -> dict:
+    """Volatility Contraction Pattern 0-100. tight_pct=r3 threshold, vol_ratio_thr=dry-up."""
     if len(df)<60:
         return {"score":0,"note":"<60 bars"}
     # ranges last 40 bars inside base?
@@ -88,8 +88,7 @@ def vcp_score(df: pd.DataFrame) -> dict:
     r2 = _avg(ranges[-10:-5]) if len(ranges)>=10 else 0
     r3 = _avg(ranges[-5:]) if len(ranges)>=5 else 0
     tightening = r1>r2>r3 and r3<r1*0.7 if r1 else False
-    # tighter latest range < 6% is good VCP
-    tight = r3 < 6 if r3 else False
+    tight = r3 < tight_pct if r3 else False
     base_score=0
     if tightening: base_score+=40
     elif r1>r3: base_score+=15
@@ -99,7 +98,7 @@ def vcp_score(df: pd.DataFrame) -> dict:
     try:
         v5 = float(df.Volume.tail(5).mean())  # type: ignore
         v20 = float(df.Volume.tail(20).mean())  # type: ignore
-        dry = (v5 / v20) <0.7 if v20>0 else False
+        dry = (v5 / v20) < vol_ratio_thr if v20>0 else False
         vol_pct = v5/v20 if v20 else 0
     except Exception:
         dry=False; vol_pct=0
