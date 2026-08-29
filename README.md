@@ -11,6 +11,30 @@ Pure CLI. No web, no API keys. Scans **~900 IDX/IHSG** tickers daily, prints **w
 - **Expectancy over winrate:** Leaderboard ranked by **expectancy** `p*avgWin + (1-p)*avgLoss` and **Wilson 95% CI**, not raw winrate — so agent avoids 70% win with 0.5R losers that lose money.
 - **Walk-forward honest:** `--validate --period 2y` proves OOS (train 252 step 60 warmup 100) before tuning. No tuning on 1y.
 
+
+## Honesty — No Proven 70% Win-Rate Sleeve on Daily OHLCV Alone (2026-08-29)
+
+> **Current status: There is no proven 70% win-rate sleeve with 5% TP on daily yfinance (OHLCV) alone.**
+> Every higher-R and divergence candidate tested has failed **both** gates: pooled Wilson 95% low ≥55% **and** 2y walk-forward OOS ≥50% across ≥50 pooled trades.
+
+**Tested and rejected (see `trading_cli/backtest.py:323` ponytail notes, commits 827ee57, 6dfc88a, 2697a2b):**
+
+| Setup | 2y pooled n=200 | 2y WF OOS 20 LQ45 | Verdict |
+|---|---|---|---|
+| `hr_orb` (Opening-Range Breakout, R1.67) | 32.9% n=33 Wilson 0.0 exp +0.69 | 12.5% (2/16) | Too strict, too rare |
+| `hr_pdl` (Prior-Day Low Reversal, R1.67) | 50.8% n=111 Wilson 4.6 exp +1.09 | 12.5% (2/16) | Best in-sample, collapses OOS |
+| `hr_rev2d` (2-Day Reversal, R1.67) | 24.2% n=44 Wilson 0.0 exp -0.40 | 12.5% (2/16) | Negative expectancy |
+| `div_bull` (RSI bullish divergence + vol>1.2x, R1.67) | 0.0% n=4 Wilson 0.0 exp -0.76 | 0% (0/0) — too rare to measure | Signal too rare |
+| `vcp_cmf` (VCP + CMF rising 3d, R1.67) | 20.0% n=6 Wilson 0.0 exp +0.45 | 25.0% (3/12) | CMF slope not lifting |
+
+Baseline `scalp_ema_5` OOS 33–60% pooled; no existing 18 strats clear Wilson≥55%. The 70% hunt on daily price alone caps at ~50% pooled — real ceiling.
+
+**Agent rule until 70% is proven:** Treat 70% sleeve as **empty**. Report **"no 70% trade today"** when `leaderboard` has no `scalp_*_5`/`hr_*`/`div_bull`/`vcp_cmf` with `pooled_trades≥50` and `wilson_low≥55` and OOS ≥50%. Rank by **expectancy** (★ BEST) not winrate. Stage-2 swing (e.g. `vcp_breakout` 25% win +5% exp pooled) is the honest edge today.
+
+**Scanner still ships:** `div_bull` always-on field on every scan result (human table ✓ column + HOW TO ENTER ✓ BULL DIV). Scanner-only, no STRATS entry — rare signal stays visible even though measured strat was too rare.
+
+**What unlocks 70% (research 6.6p, `research-idx-70pct-2026-08-29.md`):** Actor filter — broker concentration (1–3 buyers, BK/KZ/RX) or foreign net-buy streak (3d, LQ45). Requires idx.co.id scrape (fragile) — behind `ml_filter.gate_pooled_n(need=100)` walk-forward gate. Not built until price-only ceiling is declared.
+
 ## Install
 
 ```sh
