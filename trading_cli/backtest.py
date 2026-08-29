@@ -333,6 +333,11 @@ def _sig_scalp_rsi2_3_loose(df: pd.DataFrame) -> pd.Series:
 #   2y pooled n=200: 0.0% win exp -0.76 n=4 wilson 0.0
 #   2y WF OOS 20 LQ45: 0% (0/0 trades) — too rare to measure, no edge
 # Removed. Scanner (scan.py div_bull field) stays — strat too rare.
+# ponytail: vcp_cmf (Setup A, VCP+CMF rising 3d, TP5/SL3/Time3 R1.67) tested:
+#   2y pooled n=200: 20.0% win n=6 wilson 0.0 exp +0.45 (tight 6% + c>s50, still n=6 too rare)
+#   even relaxed (tight 4%->6%, stage2 c>s50>s200->c>s50, removed adtv gate) — CMF slope not lifting vcp_breakout (25% n=14)
+#   2y WF OOS 20 LQ45: 25.0% (3/12) — no edge persists
+# Removed. Price-only + CMF level not enough; need broker concentration or foreign flow for 70%.
 
 STRATS = {"vcp_breakout": _sig_vcp_breakout, "pullback_50": _sig_pullback_50, "ema21_bounce": _sig_ema21_bounce, "rsi_oversold": _sig_rsi_oversold, "stoch_green_vol": _sig_stoch_green_vol, "rsi2_scalp": _sig_rsi2_scalp, "scalp_rsi2_5": _sig_scalp_rsi2_5, "scalp_stoch_5": _sig_scalp_stoch_5, "scalp_gap_5": _sig_scalp_gap_5, "scalp_vcp_5": _sig_scalp_vcp_5, "scalp_rsi14_5": _sig_scalp_rsi14_5, "scalp_ema_5": _sig_scalp_ema_5, "scalp_vol_5": _sig_scalp_vol_5, "scalp_drop_5": _sig_scalp_drop_5, "scalp_hammer_5": _sig_scalp_hammer_5, "scalp_rsi2_3": _sig_scalp_rsi2_3_loose, "scalp_ema_3": _sig_scalp_ema_5, "scalp_drop_3": _sig_scalp_drop_5}
 
