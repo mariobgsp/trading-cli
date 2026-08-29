@@ -4,7 +4,7 @@ import concurrent.futures, time
 from typing import Any
 import pandas as pd  # type: ignore[import-untyped]
 from .data import fetch_history, fetch_ihsg_history, batch_fetch  # type: ignore
-from .indicators import to_frame, rs_percentile, adtv, atr, cmf  # type: ignore
+from .indicators import to_frame, rs_percentile, adtv, atr, cmf, sma, rsi  # type: ignore
 from .minervini import trend_template, vcp_score  # type: ignore
 from . import universe as uni
 
@@ -85,7 +85,22 @@ def scan_universe(tickers: list[str] | None = None, period="1y", workers=8, top=
         if vcp.get("score",0)>=60: combo+=10
         if regime_skip:
             combo -= 20  # demote, not hide — keeps near_miss visibility
-        results.append({"ticker":t,"close":tmpl.get("close"),"template_score":tmpl["score"],"checks":tmpl.get("checks"),"stage":tmpl.get("stage"),"vcp_score":vcp["score"],"vcp":vcp,"rs_pct":round(rs_pct,1) if isinstance(rs_pct,(int,float)) else None,"rs_spread":round(rs_spread,1) if isinstance(rs_spread,(int,float)) else None,"combo":round(combo,1),"pass":tmpl.get("pass") and not regime_skip,"history":h,"df":df,"regime_skip":regime_skip})
+        # bull divergence (scanner-only, no backtest): today Low < min(Low[t-5..t-20]) AND today RSI > min(RSI[t-5..t-20]) in Stage 2
+        div_bull=False
+        try:
+            s50=sma(df.Close,50); s200=sma(df.Close,200)  # type: ignore
+            stage2_now=bool(df.Close.iloc[-1] > s50.iloc[-1] > s200.iloc[-1])  # type: ignore
+            if stage2_now and len(df) >= 25:
+                rs=rsi(df.Close,14)  # type: ignore
+                today_low=df.Low.iloc[-1]  # type: ignore
+                prior_low_5_20=df.Low.iloc[-25:-5].min()  # type: ignore
+                today_rsi=rs.iloc[-1]  # type: ignore
+                prior_rsi_5_20=rs.iloc[-25:-5].min()  # type: ignore
+                if today_low < prior_low_5_20 and today_rsi > prior_rsi_5_20:
+                    div_bull=True
+        except Exception:
+            div_bull=False
+        results.append({"ticker":t,"close":tmpl.get("close"),"template_score":tmpl["score"],"checks":tmpl.get("checks"),"stage":tmpl.get("stage"),"vcp_score":vcp["score"],"vcp":vcp,"rs_pct":round(rs_pct,1) if isinstance(rs_pct,(int,float)) else None,"rs_spread":round(rs_spread,1) if isinstance(rs_spread,(int,float)) else None,"combo":round(combo,1),"pass":tmpl.get("pass") and not regime_skip,"history":h,"df":df,"regime_skip":regime_skip,"div_bull":div_bull})
     # sort by combo desc, then template desc
     results.sort(key=lambda x: (x.get("combo",0), x.get("template_score",0), x.get("vcp_score",0)), reverse=True)
     # filter to interesting: pass or score>=6 + vcp>=40 or stage 2

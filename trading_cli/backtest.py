@@ -320,6 +320,15 @@ def _sig_scalp_rsi2_3_loose(df: pd.DataFrame) -> pd.Series:
         pass
     return sig  # type: ignore[return-value]
 
+# ponytail: 3 higher-R methods (hr_orb/hr_pdl/hr_rev2d) tested and removed. Both gates FAILED:
+#   2y pooled n=200 qualifiers (in-sample):
+#     hr_orb    32.9% win exp +0.69 n=33  wilson 0.0
+#     hr_pdl    50.8% win exp +1.09 n=111 wilson 4.6
+#     hr_rev2d  24.2% win exp -0.40 n=44  wilson 0.0
+#   2y walk-forward OOS across 20 LQ45 tickers (out-of-sample):
+#     all 3 methods: 12.5% win (2/16 trades)  -- worse than baseline scalp_ema_5 (33-60% OOS)
+# Removed from STRATS. Re-add only with OOS win >= 50% across >= 50 pooled trades.
+
 STRATS = {"vcp_breakout": _sig_vcp_breakout, "pullback_50": _sig_pullback_50, "ema21_bounce": _sig_ema21_bounce, "rsi_oversold": _sig_rsi_oversold, "stoch_green_vol": _sig_stoch_green_vol, "rsi2_scalp": _sig_rsi2_scalp, "scalp_rsi2_5": _sig_scalp_rsi2_5, "scalp_stoch_5": _sig_scalp_stoch_5, "scalp_gap_5": _sig_scalp_gap_5, "scalp_vcp_5": _sig_scalp_vcp_5, "scalp_rsi14_5": _sig_scalp_rsi14_5, "scalp_ema_5": _sig_scalp_ema_5, "scalp_vol_5": _sig_scalp_vol_5, "scalp_drop_5": _sig_scalp_drop_5, "scalp_hammer_5": _sig_scalp_hammer_5, "scalp_rsi2_3": _sig_scalp_rsi2_3_loose, "scalp_ema_3": _sig_scalp_ema_5, "scalp_drop_3": _sig_scalp_drop_5}
 
 def run(history: list[dict], strat: str = "vcp_breakout", cap: float = 10_000_000, market_history: list[dict] | None = None) -> dict:

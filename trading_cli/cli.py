@@ -302,8 +302,8 @@ def main(argv=None):
         print(f"  mean_rev family  avg {m['avg_winrate']:4.1f}%  (rsi+stoch grouped)\n")
     # table header
     print(f"─ TODAY'S INTERESTING ({len(interesting)}) — strict qualifiers ─")
-    print(f"{'#':>2} {'TICKER':6} {'PRICE':>7} {'TMPL':>4} {'STAGE':18} {'VCP':>3} {'RS':>5} {'SETUP':12} {'ENTRY':18} {'STOP':>7} {'RISK':>5}")
-    print("─"*110)
+    print(f"{'#':>2} {'TICKER':6} {'PRICE':>7} {'TMPL':>4} {'STAGE':18} {'VCP':>3} {'RS':>5} {'SETUP':12} {'ENTRY':18} {'STOP':>7} {'RISK':>5} {'DIV':>3}")
+    print("─"*116)
     for i,r in enumerate(interesting,1):
         close=r.get("close") or 0
         tmpl=r.get("template_score",0)
@@ -325,7 +325,8 @@ def main(argv=None):
         risk=entry.get("risk_pct")
         risk_s=f"{risk:.1f}%" if isinstance(risk,(int,float)) else "-"
         tmpl_s=f"{tmpl}/8"
-        print(f"{i:2} {r['ticker']:6} {close:7.0f} {tmpl_s:>4} {stage:18} {vcp:3.0f} {rs_s:>5} {verdict:12} {entry_s:18} {stop_s:>7} {risk_s:>5}")
+        div_s="✓" if r.get("div_bull") else "-"
+        print(f"{i:2} {r['ticker']:6} {close:7.0f} {tmpl_s:>4} {stage:18} {vcp:3.0f} {rs_s:>5} {verdict:12} {entry_s:18} {stop_s:>7} {risk_s:>5} {div_s:>3}")
     if near_miss:
         print(f"\n─ NEAR MISS ({len(near_miss)}) — closest not qualifying (WAIT) ─")
         print(f"{'#':>2} {'TICKER':6} {'PRICE':>7} {'TMPL':>4} {'STAGE':18} {'VCP':>3} {'RS':>5} {'VERDICT':12}")
@@ -349,7 +350,7 @@ def main(argv=None):
             exp_s=f" exp {exp:+.1f}%" if isinstance(exp,(int,float)) else ""
             wl_s=f" Wilson≥{wl:.0f}%" if isinstance(wl,(int,float)) else ""
             bt_info=f" | best {best} win {wr:.1f}%{exp_s}{wl_s} (n={st.get('total',0)} pf {st.get('pf')})"
-        print(f"\n{i}. {r['ticker']} — {r.get('stage')}  TMPL {r.get('template_score')}/8  VCP {r.get('vcp_score')}/100{bt_info}")
+        print(f"\n{i}. {r['ticker']} — {r.get('stage')}  TMPL {r.get('template_score')}/8  VCP {r.get('vcp_score')}/100{bt_info}{'  ✓ BULL DIV' if r.get('div_bull') else ''}")
         # checks
         checks=r.get("checks") or {}
         fails=[k for k,v in checks.items() if v == False]  # noqa: E712
