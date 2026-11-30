@@ -1,7 +1,6 @@
 """Cached yfinance fetch for IDX .JK tickers."""
 from __future__ import annotations
 import threading, time
-from typing import Any
 import yfinance as yf  # type: ignore[import-untyped]
 from . import cache  # type: ignore[import-untyped]
 

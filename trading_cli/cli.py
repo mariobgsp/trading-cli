@@ -5,7 +5,6 @@ from datetime import datetime, timezone, timedelta
 from .scan import scan_universe  # type: ignore[import-untyped]
 from .backtest import run as bt_run  # type: ignore[import-untyped]
 from .entry import plan as entry_plan  # type: ignore[import-untyped]
-from .indicators import to_frame  # type: ignore[import-untyped]
 from . import __version__
 
 WIB = timezone(timedelta(hours=7))
@@ -179,7 +178,7 @@ def main(argv=None):
                 wf_results[r["ticker"]]={s: walk_forward(h, strat=s, market_history=ihsg_hist) for s in ("vcp_breakout","pullback_50","ema21_bounce","rsi_oversold","stoch_green_vol","rsi2_scalp","scalp_rsi2_5","scalp_stoch_5","scalp_gap_5","scalp_vcp_5","scalp_rsi14_5","scalp_ema_5","scalp_vol_5","scalp_drop_5","scalp_hammer_5","scalp_rsi2_3","scalp_ema_3","scalp_drop_3")}
             # pooled regime contribution for forward OOS: aggregate best strat per ticker regime
             try:
-                from collections import Counter, defaultdict
+                from collections import defaultdict
                 reg_tot=defaultdict(lambda: {"wins":0,"total":0,"exp":[]})
                 for tk, d in wf_results.items():
                     for s,w in d.items():
